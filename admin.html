@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Zena Admin — Database</title>
+  <link rel="icon" href="assets/icon-light-32x32.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="admin-login" class="admin-login-wrap">
+    <form class="admin-login-card" onsubmit="adminLogin(event)">
+      <div class="logo">
+        <span class="logo-icon">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+        </span>
+        <span class="logo-text">zena</span>
+      </div>
+      <div class="admin-lock">
+        <svg class="icon-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </div>
+      <h1 data-i18n="admin.title">Zena Admin</h1>
+      <label for="admin-pw" data-i18n="admin.password">Password</label>
+      <input id="admin-pw" type="password" autofocus autocomplete="current-password" />
+      <p id="admin-error" class="admin-error" data-i18n="admin.wrong">Incorrect password</p>
+      <button type="submit" class="admin-submit" data-i18n="admin.login">Sign in</button>
+      <p class="admin-hint">Demo password: zena2026</p>
+    </form>
+  </div>
+
+  <div id="admin-editor" style="display:none" class="admin-page">
+    <header class="admin-header">
+      <div class="admin-header-inner">
+        <div style="display:flex;align-items:center;gap:.75rem">
+          <a href="index.html" class="logo">
+            <span class="logo-icon">
+              <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>
+            </span>
+            <span class="logo-text">zena</span>
+          </a>
+          <span class="admin-badge" data-i18n="db.title">Database</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap">
+          <div class="lang-wrap">
+            <button type="button" class="lang-btn" onclick="toggleLangMenu()">
+              <span id="lang-short">EN</span>
+            </button>
+            <ul id="lang-menu" class="lang-menu">
+              <li><button type="button" data-lang="en" onclick="setLang('en')">English <span class="lang-check">✓</span></button></li>
+              <li><button type="button" data-lang="zh" onclick="setLang('zh')">中文 <span class="lang-check">✓</span></button></li>
+              <li><button type="button" data-lang="vi" onclick="setLang('vi')">Tiếng Việt <span class="lang-check">✓</span></button></li>
+            </ul>
+          </div>
+          <a href="index.html" class="btn-book" style="display:inline-flex" data-i18n="admin.view">View site</a>
+          <button type="button" class="btn-partner" onclick="adminLogout()" data-i18n="admin.logout">Log out</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="admin-main">
+      <!-- Database section -->
+      <section class="admin-section" id="database">
+        <h2 data-i18n="db.title">Database</h2>
+        <p class="admin-note" data-i18n="db.subtitle">
+          Production uses EdgeOne KV via /api/content. Offline/local preview falls back to localStorage.
+        </p>
+        <p class="admin-note">Data source: <strong id="db-source-badge">…</strong> · Admin password is sent as Bearer token on save.</p>
+
+        <div id="db-stats" class="db-stats"></div>
+
+        <div class="db-toolbar">
+          <button type="button" class="btn-primary" onclick="adminSaveDb()" data-i18n="db.save">Save to database</button>
+          <button type="button" class="btn-secondary" onclick="adminResetDb()" data-i18n="db.reset">Reset to defaults</button>
+          <button type="button" class="btn-secondary" onclick="exportDb()" data-i18n="db.export">Export JSON</button>
+          <label class="btn-secondary" style="cursor:pointer;display:inline-flex;align-items:center">
+            <span data-i18n="db.import">Import JSON</span>
+            <input id="db-import-file" type="file" accept="application/json,.json" hidden />
+          </label>
+        </div>
+      </section>
+
+      <!-- Hero -->
+      <section class="admin-section">
+        <h2 data-i18n="db.hero">Hero content</h2>
+        <p class="db-lang-hint">Editing fields for the active language (switch language above). Rating &amp; bookings are shared.</p>
+        <div class="db-form">
+          <label><span data-i18n="db.badge">Badge</span><input id="db-badge" type="text" /></label>
+          <label><span data-i18n="db.htitle">Title</span><input id="db-title" type="text" /></label>
+          <label><span data-i18n="db.desc">Description</span><textarea id="db-desc" rows="3"></textarea></label>
+          <div class="row2">
+            <label><span data-i18n="db.rating">Rating</span><input id="db-rating" type="text" /></label>
+            <label><span data-i18n="db.bookings">Bookings</span><input id="db-bookings" type="text" /></label>
+          </div>
+        </div>
+      </section>
+
+      <!-- Technicians -->
+      <section class="admin-section">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-bottom:1rem;flex-wrap:wrap">
+          <h2 style="margin:0" data-i18n="db.technicians">Therapist profiles</h2>
+          <button type="button" class="btn-primary" onclick="adminAddTech()" data-i18n="db.add">Add profile</button>
+        </div>
+        <div id="db-tech-list"></div>
+        <div class="db-toolbar" style="margin-top:1rem">
+          <button type="button" class="btn-primary" onclick="adminSaveDb()" data-i18n="db.save">Save to database</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="db-toast" data-i18n="db.saved">Saved</div>
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

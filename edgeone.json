@@ -1,0 +1,8 @@
+{
+  "name": "zena",
+  "description": "Zena — Book Massage & Spa at Home",
+  "buildCommand": "",
+  "installCommand": "",
+  "outputDirectory": ".",
+  "nodeVersion": "18"
+}
