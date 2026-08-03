@@ -1,0 +1,8 @@
+node_modules
+.next
+out
+.env*.local
+data/content.json
+data/bookings.json
+*.log
+.DS_Store
